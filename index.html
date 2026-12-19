@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b3c7d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MeRAS" />
+  <title>MeRAS — Mercado Rápido, Ahorro Seguro</title>
+  <style>
+    :root {
+      --blue-950: #061f42;
+      --blue-900: #0b3c7d;
+      --blue-800: #104e9e;
+      --blue-700: #1565c0;
+      --blue-600: #1e88e5;
+      --blue-500: #2196f3;
+      --blue-200: #bbdefb;
+      --blue-100: #e3f2fd;
+      --blue-50: #f2f8ff;
+      --white: #ffffff;
+      --text-main: #0a2540;
+      --text-muted: #4b6584;
+      --ok: #1565c0;
+      --warn: #d97706;
+      --warn-bg: #fff8e6;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(6, 31, 66, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--blue-50) 0%, #dbeafe 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 105px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 60%, var(--blue-600) 100%);
+      color: var(--white);
+      padding: 18px 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--blue-200);
+      margin-top: 2px;
+    }
+
+    .offline-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .budget-summary {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .budget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .total-label {
+      font-size: 0.75rem;
+      color: var(--blue-200);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .total-amount {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .limit-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #64b5f6;
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .progress-fill.warn {
+      background: #fbbf24;
+    }
+
+    .progress-fill.danger {
+      background: #ef4444;
+    }
+
+    .budget-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--blue-100);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--blue-100);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--blue-900);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--blue-800);
+      color: var(--white);
+      box-shadow: 0 3px 10px rgba(16, 78, 158, 0.25);
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(11, 60, 125, 0.08);
+      border: 1px solid #d6e6fa;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--blue-900);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .col-grow {
+      flex: 1;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1.5px solid #bfd7f6;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: var(--blue-50);
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--blue-600);
+      background: var(--white);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--blue-700);
+      color: var(--white);
+    }
+
+    .btn-dark {
+      background: var(--blue-950);
+      color: var(--white);
+    }
+
+    .btn-soft {
+      background: var(--blue-100);
+      color: var(--blue-900);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert-box.warn {
+      display: block;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+
+    .alert-box.danger {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    .list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 20px 10px;
+    }
+
+    .item {
+      background: var(--white);
+      border: 1.5px solid #d6e6fa;
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .item.in-cart {
+      background: #f0f7ff;
+      border-color: var(--blue-600);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--blue-600);
+      background: var(--white);
+      color: var(--white);
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .item.in-cart .check-btn {
+      background: var(--blue-700);
+      border-color: var(--blue-700);
+    }
+
+    .item-name {
+      flex: 1;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--blue-950);
+    }
+
+    .item.in-cart .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .del-btn {
+      border: none;
+      background: #e8f1fc;
+      color: var(--blue-900);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-controls {
+      display: grid;
+      grid-template-columns: 78px 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    .subtotal-pill {
+      background: var(--blue-100);
+      color: var(--blue-900);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .history-item {
+      border: 1px solid #d6e6fa;
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--blue-50);
+      margin-bottom: 10px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 800;
+      color: var(--blue-900);
+    }
+
+    .history-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .history-products {
+      font-size: 0.8rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* Botón flotante calculadora */
+    .fab-calc {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      background: linear-gradient(135deg, var(--blue-900), var(--blue-600));
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(11, 60, 125, 0.35);
+      cursor: pointer;
+      z-index: 30;
+    }
+
+    /* Modal calculadora */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 31, 66, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 10px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .calc-sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--blue-950);
+      color: var(--white);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .calc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .calc-head h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--blue-100);
+    }
+
+    .calc-display {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: right;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 12px;
+      overflow-x: auto;
+      min-height: 58px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .calc-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: #123668;
+      color: var(--white);
+      cursor: pointer;
+    }
+
+    .calc-btn.op {
+      background: var(--blue-700);
+    }
+
+    .calc-btn.eq {
+      background: var(--blue-500);
+      grid-column: span 2;
+    }
+
+    .calc-btn.clr {
+      background: #1e4b8a;
+      color: #bfdbfe;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <h1>MeRAS</h1>
+        <p>Mercado Rápido, Ahorro Seguro • Bs.</p>
+      </div>
+      <div class="offline-pill" id="netStatus">100% Offline</div>
+    </div>
+
+    <div class="budget-summary">
+      <div class="budget-top">
+        <div>
+          <div class="total-label">Total en carrito</div>
+          <div class="total-amount" id="totalDisplay">Bs. 0,00</div>
+        </div>
+        <div class="limit-badge" id="statusBadge">Sin límite</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="budget-meta">
+        <span id="limitDisplay">Límite: Bs. 0,00</span>
+        <span id="remainingDisplay">Disponible: —</span>
+        <span id="countDisplay">0/0 en carrito</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLista" onclick="switchTab('lista')">Mi Lista</button>
+      <button type="button" class="tab-btn" id="tabHistorial" onclick="switchTab('historial')">Historial</button>
+    </div>
+
+    <div id="alertBox" class="alert-box"></div>
+
+    <!-- VISTA LISTA -->
+    <section id="viewLista">
+      <div class="card">
+        <div class="card-title">1. Límite de gasto en Bolívares</div>
+        <div class="row">
+          <div class="col-grow">
+            <input type="number" id="limitInput" inputmode="decimal" step="0.01" min="0" placeholder="Ej: 25000" />
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveLimit()">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Agregar producto a la lista</div>
+        <div class="row" style="margin-bottom: 8px;">
+          <div class="col-grow">
+            <input type="text" id="prodName" placeholder="Ej: Harina, Arroz, Aceite..." />
+          </div>
+          <div style="width: 86px;">
+            <input type="number" id="prodQty" inputmode="decimal" step="0.01" min="0.01" value="1" placeholder="Cant." />
+          </div>
+        </div>
+        <button type="button" class="btn btn-dark btn-full" onclick="addProduct()">+ Agregar a mi lista</button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div class="card-title" style="margin-bottom: 0;">3. Lista de mercado (Bs.)</div>
+          <button type="button" class="btn btn-soft" style="padding: 6px 10px; font-size: 0.78rem;" onclick="clearPrices()">Limpiar precios</button>
+        </div>
+        <div id="listContainer" class="list-container"></div>
+      </div>
+
+      <div class="card">
+        <button type="button" class="btn btn-primary btn-full" onclick="finishPurchase()">
+          Finalizar compra y guardar en historial
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA HISTORIAL -->
+    <section id="viewHistorial" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div class="card-title" style="margin-bottom: 0;">Compras anteriores</div>
+          <button type="button" class="btn btn-danger" style="padding: 6px 10px; font-size: 0.78rem;" onclick="clearHistory()">Borrar historial</button>
+        </div>
+        <div id="historyContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="fab-calc" onclick="openCalc()">Calculadora</button>
+
+  <!-- CALCULADORA INTEGRADA -->
+  <div class="modal-backdrop" id="calcModal" onclick="backdropClose(event)">
+    <div class="calc-sheet">
+      <div class="calc-head">
+        <h3>Calculadora MeRAS</h3>
+        <button type="button" class="btn btn-soft" style="padding: 6px 12px; font-size: 0.8rem;" onclick="closeCalc()">Cerrar</button>
+      </div>
+      <div class="calc-display" id="calcDisplay">0</div>
+      <div class="calc-grid">
+        <button type="button" class="calc-btn clr" onclick="calcClear()">C</button>
+        <button type="button" class="calc-btn clr" onclick="calcBack()">⌫</button>
+        <button type="button" class="calc-btn op" onclick="calcAppend('%')">%</button>
+        <button type="button" class="calc-btn op" onclick="calcAppend('/')">÷</button>
+
+        <button type="button" class="calc-btn" onclick="calcAppend('7')">7</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('8')">8</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('9')">9</button>
+        <button type="button" class="calc-btn op" onclick="calcAppend('*')">×</button>
+
+        <button type="button" class="calc-btn" onclick="calcAppend('4')">4</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('5')">5</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('6')">6</button>
+        <button type="button" class="calc-btn op" onclick="calcAppend('-')">−</button>
+
+        <button type="button" class="calc-btn" onclick="calcAppend('1')">1</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('2')">2</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('3')">3</button>
+        <button type="button" class="calc-btn op" onclick="calcAppend('+')">+</button>
+
+        <button type="button" class="calc-btn" onclick="calcAppend('0')">0</button>
+        <button type="button" class="calc-btn" onclick="calcAppend('.')">.</button>
+        <button type="button" class="calc-btn eq" onclick="calcEval()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "meras_app_state_v1";
+
+    let state = {
+      limit: 0,
+      items: [],
+      history: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.limit = Number(parsed.limit) || 0;
+          state.items = Array.isArray(parsed.items) ? parsed.items : [];
+          state.history = Array.isArray(parsed.history) ? parsed.history : [];
+        }
+      } catch (err) {
+        console.warn("No se pudo leer localStorage:", err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn("No se pudo guardar en localStorage:", err);
+      }
+    }
+
+    function formatBs(value) {
+      const num = Number(value) || 0;
+      return "Bs. " + num.toLocaleString("es-VE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateSummary() {
+      let total = 0;
+      let checkedCount = 0;
+
+      state.items.forEach(item => {
+        if (item.checked) {
+          checkedCount++;
+          const q = Number(item.qty) || 0;
+          const p = Number(item.price) || 0;
+          total += q * p;
+        }
+      });
+
+      document.getElementById("totalDisplay").textContent = formatBs(total);
+      document.getElementById("limitDisplay").textContent = "Límite: " + formatBs(state.limit);
+      document.getElementById("countDisplay").textContent = checkedCount + "/" + state.items.length + " en carrito";
+
+      const progressFill = document.getElementById("progressFill");
+      const statusBadge = document.getElementById("statusBadge");
+      const remainingDisplay = document.getElementById("remainingDisplay");
+      const alertBox = document.getElementById("alertBox");
+
+      progressFill.className = "progress-fill";
+      alertBox.className = "alert-box";
+      alertBox.textContent = "";
+
+      if (state.limit <= 0) {
+        progressFill.style.width = "0%";
+        statusBadge.textContent = "Sin límite";
+        remainingDisplay.textContent = "Disponible: —";
+        return;
+      }
+
+      const pct = Math.min((total / state.limit) * 100, 100);
+      const diff = state.limit - total;
+      progressFill.style.width = pct + "%";
+
+      if (diff >= 0) {
+        remainingDisplay.textContent = "Disponible: " + formatBs(diff);
+      } else {
+        remainingDisplay.textContent = "Excedido: " + formatBs(Math.abs(diff));
+      }
+
+      if (total > state.limit) {
+        progressFill.classList.add("danger");
+        statusBadge.textContent = "¡Pasaste el límite!";
+        alertBox.className = "alert-box danger";
+                alertBox.textContent = "Te pasaste de tu presupuesto por " + formatBs(Math.abs(diff)) + ". Ajusta tu carrito antes de llegar a la caja.";
+      } else if (total >= state.limit * 0.8) {
+        progressFill.classList.add("warn");
+        statusBadge.textContent = "Precaución";
+        alertBox.className = "alert-box warn";
+        alertBox.textContent = "Te acercas a tu límite de gasto. Te quedan " + formatBs(diff) + ".";
+      } else {
+        statusBadge.textContent = "En presupuesto";
+      }
+    }
+
+    function renderList() {
+      const container = document.getElementById("listContainer");
+      if (!state.items.length) {
+        container.innerHTML = '<div class="empty-state">Tu lista está vacía. Agrega tus productos arriba.</div>';
+        updateSummary();
+        return;
+      }
+
+      container.innerHTML = state.items.map(item => {
+        const sub = (Number(item.qty) || 0) * (Number(item.price) || 0);
+        return `
+          <div class="item ${item.checked ? "in-cart" : ""}">
+            <div class="item-top">
+              <button type="button" class="check-btn" onclick="toggleItem('${item.id}')">
+                ${item.checked ? "✓" : ""}
+              </button>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <button type="button" class="del-btn" onclick="deleteItem('${item.id}')">✕</button>
+            </div>
+            <div class="item-controls">
+              <div>
+                <span class="field-label">Cant.</span>
+                <input type="number" inputmode="decimal" step="0.01" min="0" value="${item.qty}" oninput="updateQty('${item.id}', this.value)" />
+              </div>
+              <div>
+                <span class="field-label">Precio (Bs.)</span>
+                <input type="number" inputmode="decimal" step="0.01" min="0" value="${item.price > 0 ? item.price : ""}" placeholder="0.00" oninput="updatePrice('${item.id}', this.value)" />
+              </div>
+              <div>
+                <span class="field-label">Subtotal</span>
+                <div class="subtotal-pill" id="sub-${item.id}">${formatBs(sub)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      updateSummary();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("historyContainer");
+      if (!state.history.length) {
+        container.innerHTML = '<div class="empty-state">Aún no tienes compras cerradas en el historial.</div>';
+        return;
+      }
+
+      container.innerHTML = state.history.map(entry => {
+        const productsText = entry.items
+          .map(i => `${escapeHtml(i.name)} (${i.qty} × ${formatBs(i.price)})`)
+          .join(" • ");
+
+        return `
+          <div class="history-item">
+            <div class="history-top">
+              <span>${escapeHtml(entry.date)}</span>
+              <span>${formatBs(entry.total)}</span>
+            </div>
+            <div class="history-meta">
+              Límite: ${formatBs(entry.limit)} • ${entry.items.length} producto(s) comprado(s)
+            </div>
+            <div class="history-products">${productsText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveLimit() {
+      const val = parseFloat(document.getElementById("limitInput").value);
+      state.limit = isNaN(val) || val < 0 ? 0 : val;
+      saveState();
+      updateSummary();
+    }
+
+    function addProduct() {
+      const nameInput = document.getElementById("prodName");
+      const qtyInput = document.getElementById("prodQty");
+      const name = nameInput.value.trim();
+      const qty = parseFloat(qtyInput.value);
+
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+
+      state.items.unshift({
+        id: "i_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name: name,
+        qty: isNaN(qty) || qty <= 0 ? 1 : qty,
+        price: 0,
+        checked: false
+      });
+
+      nameInput.value = "";
+      qtyInput.value = "1";
+      saveState();
+      renderList();
+    }
+
+    function toggleItem(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      saveState();
+      renderList();
+    }
+
+    function updateQty(id, val) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const num = parseFloat(val);
+      item.qty = isNaN(num) || num < 0 ? 0 : num;
+      const subEl = document.getElementById("sub-" + id);
+      if (subEl) subEl.textContent = formatBs(item.qty * item.price);
+      saveState();
+      updateSummary();
+    }
+
+    function updatePrice(id, val) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const num = parseFloat(val);
+      item.price = isNaN(num) || num < 0 ? 0 : num;
+      const subEl = document.getElementById("sub-" + id);
+      if (subEl) subEl.textContent = formatBs(item.qty * item.price);
+      saveState();
+      updateSummary();
+    }
+
+    function deleteItem(id) {
+      state.items = state.items.filter(i => i.id !== id);
+      saveState();
+      renderList();
+    }
+
+    function clearPrices() {
+      if (!state.items.length) return;
+      state.items.forEach(i => {
+        i.price = 0;
+        i.checked = false;
+      });
+      saveState();
+      renderList();
+    }
+
+    function finishPurchase() {
+      const bought = state.items.filter(i => i.checked);
+      if (!bought.length) {
+        alert("Marca al menos un producto en el carrito para finalizar la compra.");
+        return;
+      }
+
+      const total = bought.reduce((sum, i) => sum + ((Number(i.qty) || 0) * (Number(i.price) || 0)), 0);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("es-VE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }) + " " + now.toLocaleTimeString("es-VE", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      state.history.unshift({
+        id: "h_" + Date.now(),
+        date: dateStr,
+        total: total,
+        limit: state.limit,
+        items: bought.map(i => ({
+          name: i.name,
+          qty: i.qty,
+          price: i.price
+        }))
+      });
+
+      state.items = [];
+      saveState();
+      renderList();
+      renderHistory();
+      switchTab("historial");
+    }
+
+    function clearHistory() {
+      if (!state.history.length) return;
+      state.history = [];
+      saveState();
+      renderHistory();
+    }
+
+    function switchTab(tab) {
+      const isLista = tab === "lista";
+      document.getElementById("viewLista").classList.toggle("hidden", !isLista);
+      document.getElementById("viewHistorial").classList.toggle("hidden", isLista);
+      document.getElementById("tabLista").classList.toggle("active", isLista);
+      document.getElementById("tabHistorial").classList.toggle("active", !isLista);
+      if (!isLista) renderHistory();
+    }
+
+    // Calculadora
+    let calcExpr = "";
+
+    function openCalc() {
+      document.getElementById("calcModal").classList.add("open");
+    }
+
+    function closeCalc() {
+      document.getElementById("calcModal").classList.remove("open");
+    }
+
+    function backdropClose(e) {
+      if (e.target.id === "calcModal") closeCalc();
+    }
+
+    function updateCalcDisplay() {
+      document.getElementById("calcDisplay").textContent = calcExpr || "0";
+    }
+
+    function calcAppend(val) {
+      if (calcExpr === "Error") calcExpr = "";
+      calcExpr += val;
+      updateCalcDisplay();
+    }
+
+    function calcClear() {
+      calcExpr = "";
+      updateCalcDisplay();
+    }
+
+    function calcBack() {
+      calcExpr = calcExpr.slice(0, -1);
+      updateCalcDisplay();
+    }
+
+    function calcEval() {
+      try {
+        if (!calcExpr) return;
+        const sanitized = calcExpr.replace(/[^0-9+\-*/().%]/g, "");
+        const finalExpr = sanitized.replace(/%/g, "/100");
+        const result = Function('"use strict";return (' + finalExpr + ")")();
+        if (typeof result === "number" && isFinite(result)) {
+          calcExpr = String(Math.round(result * 100) / 100);
+        } else {
+          calcExpr = "Error";
+        }
+      } catch (e) {
+        calcExpr = "Error";
+      }
+      updateCalcDisplay();
+    }
+
+    // Permitir Enter al agregar producto o guardar límite
+    document.getElementById("prodName").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addProduct();
+      }
+    });
+
+    document.getElementById("limitInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveLimit();
+      }
+    });
+
+    // Estado de conexión visual
+    function updateNetBadge() {
+      const el = document.getElementById("netStatus");
+      el.textContent = navigator.onLine ? "Guardado local" : "Modo Offline";
+    }
+
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+
+    // Inicio
+    loadState();
+    if (state.limit > 0) {
+      document.getElementById("limitInput").value = state.limit;
+    }
+    updateNetBadge();
+    renderList();
+    renderHistory();
+  </script>
+</body>
+</html>
